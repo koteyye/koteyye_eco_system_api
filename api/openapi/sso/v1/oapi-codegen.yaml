@@ -1,0 +1,6 @@
+package: ssov1http
+output: ../../../../gen/go/sso/v1/http/sso.go
+generate:
+  - types
+  - client
+  - chi-server

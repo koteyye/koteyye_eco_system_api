@@ -1,0 +1,136 @@
+openapi: 3.0.3
+info:
+  title: Сервис SSO
+  version: 1.0.0
+  description: API для единого входа (SSO) через Email/Пароль, Яндекс и Google
+servers:
+  - url: /api/v1
+paths:
+  /auth/login:
+    post:
+      summary: Вход по Email и Паролю
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Успешный вход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Неверные учетные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/logout:
+    post:
+      summary: Выход из системы
+      operationId: logout
+      responses:
+        '204':
+          description: Успешный выход
+        '401':
+          description: Не аутентифицирован
+
+  /auth/yandex:
+    get:
+      summary: Начало аутентификации через Яндекс
+      operationId: authYandex
+      responses:
+        '302':
+          description: Редирект на Яндекс
+  
+  /auth/yandex/callback:
+    get:
+      summary: Callback аутентификации Яндекс
+      operationId: authYandexCallback
+      parameters:
+        - name: code
+          in: query
+          schema:
+            type: string
+          description: Код авторизации от Яндекса
+      responses:
+        '200':
+          description: Успешная аутентификация через Яндекс
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+
+  /auth/google:
+    get:
+      summary: Начало аутентификации через Google
+      operationId: authGoogle
+      responses:
+        '302':
+          description: Редирект на Google
+
+  /auth/google/callback:
+    get:
+      summary: Callback аутентификации Google
+      operationId: authGoogleCallback
+      parameters:
+        - name: code
+          in: query
+          schema:
+            type: string
+          description: Код авторизации от Google
+      responses:
+        '200':
+          description: Успешная аутентификация через Google
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: Электронная почта пользователя
+        password:
+          type: string
+          format: password
+          description: Пароль пользователя
+
+    AuthResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: JWT токен доступа
+        refresh_token:
+          type: string
+          description: Токен обновления
+        token_type:
+          type: string
+          example: Bearer
+          description: Тип токена
+        expires_in:
+          type: integer
+          description: Время жизни токена в секундах
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Сообщение об ошибке
+        code:
+          type: integer
+          description: Код ошибки

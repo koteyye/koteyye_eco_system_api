@@ -1,0 +1,33 @@
+version: '3'
+
+
+
+tasks:
+  install:
+    desc: Install all dependencies (Go and NPM)
+    cmds:
+
+      - go install "github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@latest"
+      - go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+      - go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+      - npm install
+
+  gen:proto:
+    desc: Generate Go and TS code from Protobuf
+    cmds:
+      - buf generate --template buf.gen.yaml api/proto
+
+  gen:openapi:go:
+    desc: Generate Go code from OpenAPI (using go generate)
+    cmds:
+      - go generate ./api/openapi/...
+
+  gen:openapi:ts:
+    desc: Generate TypeScript definitions from OpenAPI
+    cmds:
+      - mkdir -p gen/ts/sso/v1
+      - npx openapi-typescript api/openapi/sso/v1/sso.yaml -o gen/ts/sso/v1/sso.ts
+
+  gen:
+    desc: Run all generators
+    deps: [gen:openapi:go, gen:openapi:ts]

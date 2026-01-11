@@ -1,0 +1,15 @@
+version: v1
+plugins:
+  - plugin: go
+    out: gen/go
+    opt: module=koteyye_eco_system_api/gen/go
+  - plugin: go-grpc
+    out: gen/go
+    opt: module=koteyye_eco_system_api/gen/go
+  # - plugin: es
+  #   out: gen/ts
+  #   opt: target=ts
+  # - plugin: connect-es
+  #   out: gen/ts
+  #   opt: target=ts
+
